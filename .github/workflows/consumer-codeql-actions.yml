@@ -3,26 +3,32 @@
 
 ## AI-Assisted
 
-## Consumer wrapper for the 'actions' CodeQL language - workflow YAML
-## security analysis (missing-permissions, script-injection,
+## Managed by pkg_update_consumer_workflows. Byte-identical
+## across consumers; this file is `cp`-ed from
+## developer-meta-files/consumer-templates/.github/workflows/consumer-codeql-actions.yml.
+## DO NOT hand-edit this file in the consumer repo - changes
+## will be overwritten on the next propagation pass.
+##
+## Consumer wrapper for the 'actions' CodeQL language - workflow
+## YAML security analysis (missing-permissions, script-injection,
 ## unversioned-immutable-actions, etc.).
 ##
-## grml-debootstrap is NOT a derivative-maker package, so it sits
-## OUTSIDE the pkg_update_consumer_workflows propagation set and this
-## file is maintained by hand (derived from developer-meta-files'
-## consumer-templates/.github/workflows/consumer-codeql-actions.yml).
-## Keep the job body in step with the canonical template.
+## Cronless on purpose: byte-identical propagation forbids
+## per-repo cron rewrites at propagation time. Push / PR /
+## workflow_dispatch triggers cover the scan-on-change cases;
+## rule-refresh re-scans can be kicked manually from the Actions
+## tab.
 ##
 ## Reusable docs:
-## https://github.com/org-ai-assisted/developer-meta-files/blob/master/.github/workflows/reusable-codeql.yml
+## https://github.com/org-ai-assisted/developer-meta-files/blob/ai/.github/workflows/reusable-codeql.yml
 
 name: CodeQL Actions
 
 on:
   push:
-    branches: [master]
+    branches: [master, ai]
   pull_request:
-    branches: [master]
+    branches: [master, ai]
   workflow_dispatch:
 
 permissions:
@@ -30,7 +36,14 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  ## Cancel only superseded PR runs. For a push to master 'false' protects the
+  ## in-progress run so the lane reports a real pass/fail; 'true' would let a
+  ## newer push cancel the running master scan, leaving the lane perpetually
+  ## 'cancelled' on a fast-moving, multi-session master. GitHub may still cancel
+  ## a superseded pending run (the newest queued run wins) -- harmless: the
+  ## newest queued run scans the branch head, so head coverage is preserved (the
+  ## superseded pending run may never run; a PR in-progress run can be cancelled).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   actions:
