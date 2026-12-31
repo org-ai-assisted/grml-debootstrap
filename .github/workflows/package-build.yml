@@ -47,7 +47,6 @@ jobs:
           VERSION_SUFFIX: ${{ github.ref_type == 'tag' && '+gh' || format('+autobuild{0}', github.run_number) }}
         run: dist-ai/ci/build-deb.sh source packages "${VERSION_SUFFIX}"
 
-      # release.yml downloads this artifact by name.
       - name: Archive build result
         id: upload
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
