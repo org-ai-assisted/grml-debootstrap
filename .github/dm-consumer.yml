@@ -1,0 +1,4 @@
+# Per-repo parameters for developer-meta-files consumer workflows.
+
+dist-ai-tests:
+  apt-packages: "shellcheck"

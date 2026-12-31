@@ -87,7 +87,7 @@ SECURE=yes
 TIMEZONE=Europe/Vienna
 
 # defaulted
-TUNE2FS=tune2fs -c0 -i0
+TUNE2FS="tune2fs -c0 -i0"
 
 # defaulted
 UPGRADE_SYSTEM=yes

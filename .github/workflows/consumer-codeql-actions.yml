@@ -1,0 +1,55 @@
+## Copyright (C) 2026 - 2026 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
+## See the file COPYING for copying conditions.
+
+## AI-Assisted
+
+## Managed by pkg_update_consumer_workflows. Byte-identical
+## across consumers; this file is `cp`-ed from
+## developer-meta-files/consumer-templates/.github/workflows/consumer-codeql-actions.yml.
+## DO NOT hand-edit this file in the consumer repo - changes
+## will be overwritten on the next propagation pass.
+##
+## Consumer wrapper for the 'actions' CodeQL language - workflow
+## YAML security analysis (missing-permissions, script-injection,
+## unversioned-immutable-actions, etc.).
+##
+## Cronless on purpose: byte-identical propagation forbids
+## per-repo cron rewrites at propagation time. Push / PR /
+## workflow_dispatch triggers cover the scan-on-change cases;
+## rule-refresh re-scans can be kicked manually from the Actions
+## tab.
+##
+## Reusable docs:
+## https://github.com/org-ai-assisted/developer-meta-files/blob/ai/.github/workflows/reusable-codeql.yml
+
+name: CodeQL Actions
+
+on:
+  push:
+    branches: [master, ai]
+  pull_request:
+    branches: [master, ai]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  ## Cancel only superseded PR runs. For a push to master 'false' protects the
+  ## in-progress run so the lane reports a real pass/fail; 'true' would let a
+  ## newer push cancel the running master scan, leaving the lane perpetually
+  ## 'cancelled' on a fast-moving, multi-session master. GitHub may still cancel
+  ## a superseded pending run (the newest queued run wins) -- harmless: the
+  ## newest queued run scans the branch head, so head coverage is preserved (the
+  ## superseded pending run may never run; a PR in-progress run can be cancelled).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  actions:
+    uses: org-ai-assisted/developer-meta-files/.github/workflows/reusable-codeql.yml@ai
+    with:
+      language: actions
+    permissions:
+      security-events: write
+      contents: read
